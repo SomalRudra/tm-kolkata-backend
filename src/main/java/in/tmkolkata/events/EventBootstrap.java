@@ -19,7 +19,7 @@ public class EventBootstrap implements CommandLineRunner {
 
   @Override
   public void run(String... args) {
-    if (eventJpaRepository.count() > 0) {
+    if (!eventJpaRepository.findByPublishedTrueAndEventDateAfterOrderByEventDateAsc(Instant.now()).isEmpty()) {
       return;
     }
 
