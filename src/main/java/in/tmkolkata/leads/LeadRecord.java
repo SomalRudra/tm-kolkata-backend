@@ -3,6 +3,7 @@ package in.tmkolkata.leads;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import in.tmkolkata.events.EventEntity;
 
 public record LeadRecord(
     long id,
@@ -41,10 +42,13 @@ public record LeadRecord(
     );
   }
 
-  public static LeadRecord eventRegistration(EventRegistrationRequest request) {
+  public static LeadRecord eventRegistration(EventRegistrationRequest request, EventEntity event) {
     Map<String, String> details = new LinkedHashMap<>();
-    details.put("event_id", request.event_id() == null ? "" : request.event_id());
-    details.put("event_title", request.event_title() == null ? "" : request.event_title());
+    details.put("event_id", String.valueOf(event.getId()));
+    details.put("event_title", event.getTitle());
+    details.put("kolkata_region", event.getKolkataRegion());
+    details.put("event_date", event.getEventDate().toString());
+    details.put("event_mode", event.getEventMode());
     details.put("gender", request.gender());
     details.put("age", request.age());
     details.put("source_channel", request.source_channel());

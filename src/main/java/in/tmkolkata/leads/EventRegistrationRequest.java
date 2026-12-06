@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 public record EventRegistrationRequest(
-    String event_id,
+    @NotBlank String event_id,
     String event_title,
     @NotBlank String full_name,
     @NotBlank @Email String email,

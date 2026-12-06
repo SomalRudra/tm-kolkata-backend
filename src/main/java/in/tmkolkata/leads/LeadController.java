@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import in.tmkolkata.events.EventEntity;
+import in.tmkolkata.events.EventJpaRepository;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,10 +28,16 @@ public class LeadController {
 
   private final LeadRepository leadRepository;
   private final ObjectMapper objectMapper;
+  private final EventJpaRepository eventJpaRepository;
 
-  public LeadController(LeadRepository leadRepository, ObjectMapper objectMapper) {
+  public LeadController(
+      LeadRepository leadRepository,
+      ObjectMapper objectMapper,
+      EventJpaRepository eventJpaRepository
+  ) {
     this.leadRepository = leadRepository;
     this.objectMapper = objectMapper;
+    this.eventJpaRepository = eventJpaRepository;
   }
 
   @PostMapping("/registrations")
@@ -42,8 +50,20 @@ public class LeadController {
   @PostMapping("/leads/register")
   @ResponseStatus(HttpStatus.CREATED)
   public LeadResponse registerLead(@Valid @RequestBody EventRegistrationRequest request) {
-    LeadRecord saved = leadRepository.save(LeadRecord.eventRegistration(request));
+    EventEntity event = eventJpaRepository.findById(parseEventId(request.event_id()))
+        .filter(EventEntity::isPublished)
+        .filter(candidate -> candidate.getEventDate().isAfter(Instant.now()))
+        .orElseThrow(() -> new IllegalArgumentException("Choose a current published introductory session."));
+    LeadRecord saved = leadRepository.save(LeadRecord.eventRegistration(request, event));
     return LeadResponse.from(saved);
+  }
+
+  private long parseEventId(String eventId) {
+    try {
+      return Long.parseLong(eventId);
+    } catch (NumberFormatException exception) {
+      throw new IllegalArgumentException("Choose a current published introductory session.");
+    }
   }
 
   @PostMapping("/questions")
