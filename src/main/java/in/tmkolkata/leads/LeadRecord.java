@@ -47,7 +47,6 @@ public record LeadRecord(
     details.put("event_title", request.event_title() == null ? "" : request.event_title());
     details.put("gender", request.gender());
     details.put("age", request.age());
-    details.put("question", request.question());
     details.put("source_channel", request.source_channel());
     details.put("utm_source", request.utm_source() == null ? "" : request.utm_source());
     details.put("utm_campaign", request.utm_campaign() == null ? "" : request.utm_campaign());
