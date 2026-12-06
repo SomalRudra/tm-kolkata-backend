@@ -33,7 +33,7 @@ public class EventController {
 
   @GetMapping("/admin")
   public List<EventResponse> adminEvents() {
-    return eventJpaRepository.findAllByOrderByEventDateAsc().stream()
+    return eventJpaRepository.findAllByOrderByEventDateDesc().stream()
         .map(EventResponse::from)
         .toList();
   }

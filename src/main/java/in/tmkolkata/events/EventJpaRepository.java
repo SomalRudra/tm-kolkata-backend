@@ -8,5 +8,5 @@ public interface EventJpaRepository extends JpaRepository<EventEntity, Long> {
 
   List<EventEntity> findByPublishedTrueAndEventDateAfterOrderByEventDateAsc(Instant eventDate);
 
-  List<EventEntity> findAllByOrderByEventDateAsc();
+  List<EventEntity> findAllByOrderByEventDateDesc();
 }
